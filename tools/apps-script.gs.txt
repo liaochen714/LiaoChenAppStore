@@ -1,0 +1,28 @@
+// LiaoChenStore · Apps Script（可選，想「改文件立刻生效」才需要）
+//
+// 步驟：
+// 1. 開 https://script.google.com → 新增專案
+// 2. 把整份貼進去，存檔
+// 3. 部署 → 新增部署作業 → 類型：網頁應用程式
+//    執行身分：我　　存取權：任何人
+// 4. 複製 /exec 結尾的那條網址
+// 5. 貼到網站 apps.js 裡的 feed: ''
+
+var DOC_ID = '1gUR1n45CmJPpKFQ-JMTVguRpO4uDgrFsNLNvooD6agA';
+
+function doGet() {
+  var res = { ok: false, text: '', error: '' };
+  try {
+    var doc = DocumentApp.openById(DOC_ID);
+    res.text = doc.getBody().getText();
+    res.ok = true;
+  } catch (e) {
+    res.error = String(e);
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify(res))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// 讓 Apps Script 每次都用最新的文件內容
+function doPost(e) { return doGet(); }
