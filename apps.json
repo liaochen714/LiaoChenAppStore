@@ -1,0 +1,20 @@
+{
+  "synced": true,
+  "blocks": [
+    {
+      "title": "",
+      "kind": "apps",
+      "apps": [
+        {
+          "name": "看片俠",
+          "version": "1.0.11",
+          "updated": "2026-12-08",
+          "desc": "把片源集中在一起搜，找到直接在 App 裡播，不會跳去別人的網站。支援下載、倍速、收藏。",
+          "icon": "assets/icon-512.png",
+          "url": "apps/kanpianxia.apk",
+          "tag": "影音"
+        }
+      ]
+    }
+  ]
+}

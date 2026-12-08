@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0B0E">
+<title>LiaoChenStore · App 下載</title>
+<meta name="description" content="LiaoChenStore — 自己做的 App，集中在這裡下載。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235CE1A6'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%230A0B0E'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./">
+      <span class="mark">L</span>
+      <span class="bt"><b>LiaoChenStore</b><i>自己做的 App，放這裡給你下載</i></span>
+    </a>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      <input id="q" type="search" placeholder="搜尋 App 名稱" autocomplete="off" aria-label="搜尋 App">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>想裝的，都在這一頁</h1>
+    <p>不用翻雲端、不用找連結。直接按「下載 APK」，裝起來就能用。</p>
+    <div class="stats">
+      <div class="st"><b id="stCount">0</b><span>款 App</span></div>
+      <div class="st"><b id="stSize">-</b><span>最新上架</span></div>
+      <div class="st"><b>安卓</b><span>APK 直裝</span></div>
+    </div>
+  </section>
+
+  <nav class="cats" id="cats" aria-label="分類"></nav>
+
+  <!-- 文件裡有幾組內容就長幾個區塊：App 清單、公告、說明…全都自動出現 -->
+  <div id="blocks" aria-live="polite"></div>
+
+  <div class="empty" id="empty" hidden>
+    <div class="ico">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+    </div>
+    <b>沒有符合的 App</b>
+    <span>換個關鍵字，或點上面的「全部」</span>
+  </div>
+
+  <section class="info">
+    <h2>裝之前先看這三行</h2>
+    <ol>
+      <li>下載下來的檔案是 <b>.apk</b>，點開後如果跳出「不明來源」，去設定裡允許安裝就好。</li>
+      <li>更新版本可以直接覆蓋安裝，設定和紀錄都會留著。</li>
+      <li>只從這一頁下載。別人轉發的檔案我不保證內容。</li>
+    </ol>
+  </section>
+
+  <section class="contact" id="contact"></section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> LiaoChenStore</span>
+    <span class="dot"></span>
+    <span>Made for Android</span>
+  </div>
+</footer>
+
+<button class="totop" id="totop" aria-label="回到頂部">
+  <svg viewBox="0 0 24 24"><path d="M12 19V5"></path><path d="M6 11l6-6 6 6"></path></svg>
+</button>
+
+<div class="toast" id="toast"></div>
+
+<script src="apps.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
