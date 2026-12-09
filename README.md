@@ -37,6 +37,40 @@
 
 ---
 
+## 一之二、內容從哪裡來（現在只有一個來源：Google 文件）
+
+網站**每次打開都直接讀你的 Google 文件**，不再等 GitHub Action。
+
+- 文件：`https://docs.google.com/document/d/1gUR1n45CmJPpKFQ-JMTVguRpO4uDgrFsNLNvooD6agA/`
+- 你改完文件 → 網站重新整理（或按右上角〔取得最新資料〕）就會看到
+- 文件要開「知道連結的任何人可檢視」，不然網站讀不到
+- 下載連結貼 Google Drive 的分享網址沒關係，網站會自動換成能直接下載的直連
+- ICON 貼 Drive 連結也一樣會自動轉
+
+### 〔取得最新資料〕按鈕
+
+按一下會：
+
+1. 立刻從 Google 文件重讀一次（這一頁馬上更新）
+2. 如果設定過 GitHub 權杖，順便叫 GitHub 把 `sync-apps.yml` 跑一次，重新產生 `apps.json`
+
+**第一次按**會跳出說明，貼一次權杖就好（存在你自己的瀏覽器，不會寫進這個 repo）：
+
+- GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens**
+- Repository access：只選這個 repo
+- Permissions → **Actions: Read and write**（其他都不用給）
+- 產生後貼進網站的輸入框
+
+> 為什麼要權杖：GitHub 不允許匿名觸發 workflow。公開網頁裡放權杖等於送人，所以做成「你自己貼一次、只存在你裝置」。
+
+> 不想設權杖也完全沒關係：按鈕照樣會把本頁內容更新到最新，只是不會叫 GitHub 跑那支 workflow。
+
+### 上傳時注意
+
+`.github/workflows/sync-apps.yml` 是隱藏資料夾，用網頁拖曳上傳常常會漏掉。要讓 GitHub 定時同步，記得把 `.github` 一起傳上去（用 git push 不會漏）。
+
+---
+
 ## 二、上架一個新 App
 
 ### 方法 A：檔案直接放進 repo（適合 25MB 以內）

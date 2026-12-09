@@ -23,8 +23,16 @@
 window.STORE = {
   title: 'LiaoChenStore',
 
-  /* 你的 Google Doc（網站會用 GitHub Action 定時同步它，見 README） */
+  /* 你的 Google Doc：網站每次打開都直接讀這一份，改完重新整理就看到（唯一來源） */
   docId: '1gUR1n45CmJPpKFQ-JMTVguRpO4uDgrFsNLNvooD6agA',
+
+  /* 「取得最新資料」那顆按鈕要叫 GitHub 跑 workflow 的話會用到。
+     repo 留空 = 自動從網址推（帳號.github.io/專案名）；用自訂網域才需要手動填 "帳號/專案"。
+     workflow 換檔名才要改。branch 留空 = 用儲存庫的預設分支。
+     權杖不要寫在這裡（這是公開檔案），用網站上的按鈕貼一次存在你自己的瀏覽器。 */
+  repo: '',
+  workflow: 'sync-apps.yml',
+  branch: '',
 
   /* 有部署 Apps Script 才需要填（填了就優先讀它，比 Action 即時） */
   feed: '',
@@ -43,9 +51,9 @@ window.STORE = {
       id: 'kanpianxia',
       name: '看片俠',
       icon: 'assets/icon-512.png',
-      version: '1.0.11',
-      size: '3.0 MB',
-      updated: '2026-12-08',
+      version: '1.0.12',
+      size: '320 KB',
+      updated: '2026-12-09',
       tag: '影音',
       desc: '把片源集中在一起搜，找到直接在 App 裡播，不會跳去別人的網站。支援下載、倍速、收藏。',
       url: 'apps/kanpianxia.apk'

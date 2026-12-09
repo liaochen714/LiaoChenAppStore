@@ -19,6 +19,10 @@
       <span class="mark">L</span>
       <span class="bt"><b>LiaoChenStore</b><i>自己做的 App，放這裡給你下載</i></span>
     </a>
+    <button class="refresh" id="refreshBtn" onclick="getLatest()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg>
+      <span>取得最新資料</span>
+    </button>
     <div class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
       <input id="q" type="search" placeholder="搜尋 App 名稱" autocomplete="off" aria-label="搜尋 App">
@@ -77,6 +81,26 @@
 </button>
 
 <div class="toast" id="toast"></div>
+
+<!-- 取得最新資料：先把本頁從 Google 文件重讀一次；要讓 GitHub 那邊也同步，才需要權杖 -->
+<div class="gh" id="ghPanel" hidden>
+  <div class="gh-box">
+    <h3>也可以讓 GitHub 馬上同步一次</h3>
+    <p>按下面那顆按鈕，網站會呼叫 GitHub 的 workflow，把 <b>apps.json</b> 重新產生一次。<br>
+       GitHub 需要一組權杖，只存在你這台裝置的瀏覽器裡，不會傳給別人。</p>
+    <ol class="gh-steps">
+      <li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b></li>
+      <li>Repository access 選這個網站所在的儲存庫</li>
+      <li>Permissions → <b>Actions: Read and write</b>，其他不用給</li>
+      <li>產生後複製貼到下面</li>
+    </ol>
+    <input id="ghToken" type="password" placeholder="貼上權杖（github_pat_… 或 ghp_…）" autocomplete="off" spellcheck="false">
+    <button class="btn" id="ghGo" onclick="ghSave()">儲存並立即同步</button>
+    <button class="btn lite" onclick="ghClose()">只更新本頁內容就好</button>
+    <div class="gh-msg" id="ghMsg"></div>
+    <button class="gh-x" onclick="ghClose()" aria-label="關閉">×</button>
+  </div>
+</div>
 
 <script src="apps.js"></script>
 <script src="assets/app.js"></script>
