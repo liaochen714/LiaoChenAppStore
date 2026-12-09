@@ -145,36 +145,77 @@
     return [];
   }
 
-  /* 讀資料，順序：rawText → feed（Apps Script）→ ./apps.json（GitHub Action）→ 本機 apps */
-  function loadApps(cb) {
-    if (S.rawText) {
-      var b0 = parseDoc(S.rawText);
-      if (b0.length) { BLOCKS = b0; return cb(); }
-    }
+  /* Google Drive 的分享連結（…/file/d/ID/view）要換成能直接下載的直連，
+     不然按「下載 APK」只會開 Drive 的預覽頁。 */
+  function driveId(u) {
+    var s = String(u || '');
+    var m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^#]*id=)([A-Za-z0-9_\-]{20,})/);
+    if (m) return m[1];
+    m = s.match(/[?&]id=([A-Za-z0-9_\-]{20,})/);
+    return m ? m[1] : '';
+  }
+  function directLink(u) {
+    var s = String(u || '').trim();
+    var id = driveId(s);
+    if (!id) return s;
+    if (/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(s)) return s;
+    return 'https://drive.google.com/uc?export=download&id=' + id;
+  }
+  function iconLink(u) {
+    var s = String(u || '').trim();
+    var id = driveId(s);
+    if (!id) return s;
+    return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w512';
+  }
 
-    function fromJson() {
+  /* 文件裡貼的是 Drive 分享連結也沒關係，這裡統一轉成能用的網址 */
+  function normalize(blocks) {
+    (blocks || []).forEach(function (b) {
+      (b.apps || []).forEach(function (a) {
+        if (a.url) a.url = directLink(a.url);
+        if (a.icon) a.icon = iconLink(a.icon);
+      });
+    });
+    return blocks;
+  }
+
+  /* 讀資料：直接讀 Google Doc，這是唯一來源。
+     Doc 的匯出網址有開 CORS，瀏覽器可以直連，不需要任何中轉。
+     連不上時才退回站上的 apps.json（上次同步的內容），至少不會開天窗。 */
+  function loadApps(cb) {
+    function fallback() {
       fetch('apps.json', { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('no json'); return r.json(); })
         .then(function (j) {
-          var b = toBlocks(j);
+          var b = normalize(toBlocks(j));
           if (b.length) BLOCKS = b;
-          cb();
+          cb(false);
         })
-        .catch(function () { cb(); });
+        .catch(function () { cb(false); });
     }
 
-    if (S.feed) {
-      fetch(S.feed, { cache: 'no-store' })
-        .then(function (r) { return r.text(); })
-        .then(function (txt) {
-          var b = toBlocks(txt);
-          if (b.length) { BLOCKS = b; cb(); } else { fromJson(); }
-        })
-        .catch(function () { fromJson(); });
-      return;
-    }
+    var docId = String(S.docId || '').trim();
+    if (!docId) return fallback();
 
-    fromJson();
+    var url = 'https://docs.google.com/document/d/' + docId +
+      '/export?format=txt&_=' + Date.now();
+
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); } catch (e) {}
+    if (ctl) timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 9000);
+
+    fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('doc ' + r.status); return r.text(); })
+      .then(function (txt) {
+        if (timer) clearTimeout(timer);
+        var b = normalize(parseDoc(txt));
+        if (b && b.length) { BLOCKS = b; cb(true); }
+        else fallback();
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        fallback();
+      });
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -370,6 +411,112 @@
     }, { passive: true });
     b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
+
+  /* ══════════ 取得最新資料 ══════════
+     按一下會做兩件事：
+       1. 立刻從 Google 文件重讀一次，這一頁馬上換成最新內容
+       2. 如果設過權杖，順便叫 GitHub 把 workflow 跑一次（產生站上的 apps.json）
+     權杖只存在這台裝置的瀏覽器裡，不會寫進程式、也不會傳給別人。 */
+  function inferRepo() {
+    if (S.repo) return String(S.repo).trim();
+    var host = location.hostname || '';
+    if (!/\.github\.io$/i.test(host)) return '';
+    var owner = host.split('.')[0];
+    var seg = (location.pathname || '').split('/').filter(Boolean)[0] || '';
+    return seg ? owner + '/' + seg : '';
+  }
+
+  function ghToken() {
+    var t = '';
+    try { t = localStorage.getItem('lc_gh_token') || ''; } catch (e) {}
+    return t || String(S.token || '');
+  }
+
+  function openGhPanel(msg) {
+    var p = $('ghPanel');
+    if (!p) return;
+    p.hidden = false;
+    var m = $('ghMsg');
+    if (m) m.textContent = msg || '';
+    var t = $('ghToken');
+    if (t) { try { t.value = ghToken(); } catch (e) {} }
+  }
+
+  window.ghClose = function () {
+    var p = $('ghPanel');
+    if (p) p.hidden = true;
+    try { localStorage.setItem('lc_gh_skip', '1'); } catch (e) {}
+  };
+
+  function dispatchWorkflow(token, cb) {
+    var repo = inferRepo();
+    if (!repo) return cb('找不到儲存庫（在 apps.js 補上 repo: "帳號/專案"）');
+
+    function fire(branch) {
+      fetch('https://api.github.com/repos/' + repo + '/actions/workflows/' +
+            encodeURIComponent(S.workflow || 'sync-apps.yml') + '/dispatches', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ ref: branch })
+      }).then(function (r) {
+        if (r.status === 204) return cb(null);
+        return r.text().then(function (t) {
+          var msg = '';
+          try { msg = (JSON.parse(t) || {}).message || ''; } catch (e) {}
+          cb(msg || ('HTTP ' + r.status));
+        });
+      }).catch(function (e) { cb('連不上 GitHub（' + e.message + '）'); });
+    }
+
+    if (S.branch) return fire(S.branch);
+    // 沒指定分支就問 GitHub 這個儲存庫的預設分支，免得 main / master 猜錯
+    fetch('https://api.github.com/repos/' + repo, { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { fire((j && j.default_branch) || 'main'); })
+      .catch(function () { fire('main'); });
+  }
+
+  window.ghSave = function () {
+    var el = $('ghToken');
+    var v = el ? String(el.value || '').trim() : '';
+    var m = $('ghMsg');
+    if (!v) { if (m) m.textContent = '還沒貼上權杖。'; return; }
+    try { localStorage.setItem('lc_gh_token', v); } catch (e) {}
+    if (m) m.textContent = '正在請 GitHub 執行…';
+    dispatchWorkflow(v, function (err) {
+      if (err) { if (m) m.textContent = '沒成功：' + err; return; }
+      if (m) m.textContent = '已送出。GitHub 大約一分鐘跑完，之後再按一次「取得最新資料」就會看到。';
+      toast('已請 GitHub 同步');
+    });
+  };
+
+  window.getLatest = function () {
+    var btn = $('refreshBtn');
+    if (btn) btn.classList.add('busy');
+    var old = BLOCKS;
+    loadApps(function (fromDoc) {
+      if (!fromDoc) BLOCKS = old;        // 沒抓到就維持畫面上原本的，別被舊快取蓋掉
+      renderCats();
+      render();
+      if (btn) btn.classList.remove('busy');
+      toast(fromDoc ? '內容已更新' : '這次沒連上 Google 文件，先留著原本的內容');
+      var tk = ghToken();
+      if (tk) {
+        dispatchWorkflow(tk, function (err) {
+          if (err) toast('內容已更新；GitHub 同步沒成功：' + err);
+          else toast('內容已更新，也請 GitHub 同步了一次');
+        });
+      } else {
+        var skip = false;
+        try { skip = localStorage.getItem('lc_gh_skip') === '1'; } catch (e) {}
+        if (!skip) openGhPanel('');
+      }
+    });
+  };
 
   $('yr').textContent = new Date().getFullYear();
   bindTop();

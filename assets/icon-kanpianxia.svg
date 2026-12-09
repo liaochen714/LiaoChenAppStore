@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="看片俠">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD873"/>
+      <stop offset=".44" stop-color="#FFB525"/>
+      <stop offset="1" stop-color="#FF6236"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#191C24"/>
+      <stop offset=".55" stop-color="#101218"/>
+      <stop offset="1" stop-color="#080A0D"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFB525" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#FFB525" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect x="6" y="6" width="1012" height="1012" rx="228" fill="none"
+        stroke="#FFFFFF" stroke-opacity=".07" stroke-width="3"/>
+
+  <circle cx="512" cy="478" r="330" fill="url(#halo)"/>
+
+  <circle cx="512" cy="478" r="214" fill="url(#gold)"/>
+  <circle cx="512" cy="478" r="248" fill="none" stroke="url(#gold)"
+          stroke-opacity=".45" stroke-width="5"/>
+
+  <path d="M451 372 L451 584 L633 478 Z" fill="#0B0D11"/>
+
+  <rect x="404" y="820" width="216" height="16" rx="8" fill="#FFB525" fill-opacity=".55"/>
+  <rect x="472" y="866" width="80" height="12" rx="6" fill="#FFFFFF" fill-opacity=".20"/>
+</svg>
