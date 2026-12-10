@@ -9,10 +9,17 @@
           "name": "看片俠",
           "version": "1.0.12",
           "updated": "2026-12-09",
-          "desc": "把片源集中在一起搜，找到直接在 App 裡播，不會跳去別人的網站。支援下載、倍速、收藏。",
-          "icon": "assets/icon-512.png",
-          "url": "apps/kanpianxia.apk",
-          "tag": "影音"
+          "desc": "看片俠是一款可以抓取MissAv,Xvideos,Pornhub等片子的軟體，不過透過看片俠，你不需要受到那些煩人的廣告影響，整個畫面非常乾淨，透過看片俠的播放器能讓你有舒適暢快的體驗，且在購買會員之後還能享有更快的讀取速度跟下載片子功能",
+          "icon": "https://drive.google.com/file/d/1g5k3bm_ESTjXw86W0FMwn8nmk4zF2vE-/view?usp=drivesdk",
+          "url": "https://drive.google.com/file/d/1E0tvLfowvIESD3mIpZuyc1Tci05WbNeb/view?usp=drivesdk"
+        },
+        {
+          "name": "逆手",
+          "version": "0-0",
+          "updated": "2026-12-09",
+          "desc": "轉檔工具",
+          "icon": "x",
+          "url": "x"
         }
       ]
     }
