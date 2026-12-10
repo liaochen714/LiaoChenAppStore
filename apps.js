@@ -6,7 +6,7 @@
  *   把 Google Doc 的公開連結貼到下面的 feed，或整段文字貼到 rawText。
  *   格式：
  *     名稱：看片俠
- *     最新版本：1.0.11
+ *     最新版本：1.0.13
  *     更新日期：2026-12-08
  *     說明：把片源集中在一起搜，找到直接在 App 裡播。
  *     ICON連結：
@@ -51,11 +51,11 @@ window.STORE = {
       id: 'kanpianxia',
       name: '看片俠',
       icon: 'assets/icon-512.png',
-      version: '1.0.12',
-      size: '320 KB',
-      updated: '2026-12-09',
+      version: '1.0.13',
+      size: '325 KB',
+      updated: '2026-12-10',
       tag: '影音',
-      desc: '把片源集中在一起搜，找到直接在 App 裡播，不會跳去別人的網站。支援下載、倍速、收藏。',
+      desc: '把片源集中在一起搜，找到直接在 App 裡播，不會跳去別人的網站。支援下載、倍速、收藏，一頁十部。',
       url: 'apps/kanpianxia.apk'
     }
   ]
